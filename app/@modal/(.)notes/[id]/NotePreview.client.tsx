@@ -1,48 +1,46 @@
-'use client';
+"use client";
+import Modal from "@/components/Modal/Modal";
+import { useParams, useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { fetchNoteById } from "@/lib/api";
+import css from "./NoteDetails.module.css";
+import Loading from "@/app/loading";
 
-import { useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'next/navigation';
-import { fetchNoteById } from '@/lib/api';
-import css from './NotePreview.module.css';
-import NotePreviewModal from '@/components/NotePreviewModal/NotePreviewModal';
-
-const NotePreviewClient = () => {
-  const { id } = useParams<{ id: string }>();
+export default function NotePreview() {
+  const params = useParams();
+  const id = params.id as string;
   const router = useRouter();
+  const closeModal = () => {
+    router.back();
+  };
 
-  const close = () => router.back();
-
-  const {
-    data: note,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ['note', id],
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["note", id],
     queryFn: () => fetchNoteById(id),
     refetchOnMount: false,
   });
 
-  if (isLoading) return <p>Loading, please wait...</p>;
-
-  if (error || !note) return <p>Something went wrong.</p>;
-
   return (
-    <NotePreviewModal>
-      <div className={css.container}>
-        <div className={css.item}>
-          <div className={css.header}>
-            <h2>{note.title}</h2>
-          </div>
-          <p className={css.content}>{note.content}</p>
-          <p className={css.date}>{note.createdAt}</p>
-        </div>
-      </div>
-      <button className={css.backBtn} onClick={close}>
-        Close
-      </button>
-    </NotePreviewModal>
+      <>
+        <Modal onClose={closeModal}>
+          {isLoading && <Loading />}
+          {isError && <p> Could not fetch note details.</p>}
+          {data && (
+              <div className={css.container}>
+                <div className={css.item}>
+                  <div className={css.header}>
+                    <h2>{data?.title}</h2>
+                  </div>
+                  <p className={css.content}>{data?.content}</p>
+                  <p className={css.date}>{data?.createdAt}</p>
+                </div>
+                <span className={css.tag}>{data?.tag}</span>
+              </div>
+          )}
+          <button onClick={closeModal} className={css.backBtn}>
+            Close
+          </button>
+        </Modal>
+      </>
   );
-};
-
-export default NotePreviewClient;
+}
