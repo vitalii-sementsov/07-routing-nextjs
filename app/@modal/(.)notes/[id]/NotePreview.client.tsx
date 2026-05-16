@@ -21,26 +21,26 @@ export default function NotePreview() {
   });
 
   return (
-      <>
-        <Modal onClose={closeModal}>
-          {isLoading && <Loading />}
-          {isError && <p> Could not fetch note details.</p>}
-          {data && (
-              <div className={css.container}>
-                <div className={css.item}>
-                  <div className={css.header}>
-                    <h2>{data?.title}</h2>
-                  </div>
-                  <p className={css.content}>{data?.content}</p>
-                  <p className={css.date}>{data?.createdAt}</p>
-                </div>
-                <span className={css.tag}>{data?.tag}</span>
+    <>
+      <Modal onClose={closeModal}>
+        {isLoading && <Loading />}
+        {isError && <p> Could not fetch note details.</p>}
+        {data && (
+          <div className={css.container}>
+            <div className={css.item}>
+              <div className={css.header}>
+                <h2>{data?.title}</h2>
               </div>
-          )}
-          <button onClick={closeModal} className={css.backBtn}>
-            Close
-          </button>
-        </Modal>
-      </>
+              <p className={css.content}>{data?.content}</p>
+              <p className={css.date}>{data?.createdAt}</p>
+            </div>
+            <span className={css.tag}>{data?.tag}</span>
+          </div>
+        )}
+        <button onClick={closeModal} className={css.backBtn}>
+          Close
+        </button>
+      </Modal>
+    </>
   );
 }
